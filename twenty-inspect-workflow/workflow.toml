@@ -1,0 +1,24 @@
+version = 1
+graph = "workflow.fabro"
+
+[setup]
+commands = [
+  "yarn install 2>&1 || echo 'yarn install failed'",
+  "vibium install 2>&1 || npx vibium install 2>&1 || echo 'vibium install skipped'"
+]
+timeout_ms = 120000
+
+[sandbox]
+provider = "local"
+
+[sandbox.local]
+worktree_mode = "never"
+
+[assets]
+include = [
+  "test-results/**",
+  "analysis.md",
+  "openspec/changes/reverse-engineer-twenty/**",
+  "diagrams/**",
+  "deployment-plan.md"
+]
