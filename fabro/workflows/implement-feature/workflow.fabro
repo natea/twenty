@@ -1,0 +1,70 @@
+digraph ImplementFeature {
+    graph [goal="Implement the feature defined at openspec/changes/{{ inputs.feature }}/ using TDD (write failing tests, implement, loop until green), then generate and run Vibium e2e tests with the full Twenty dev stack up.",
+    model_stylesheet="* { model: claude-sonnet-4-6; thinking: off; backend: cli; }
+                    .inspecting { model: claude-haiku-4-5; thinking: on; backend: cli; }
+                    .coding     { model: claude-opus-4-7; thinking: on; backend: cli; }
+                    .testing    { model: claude-sonnet-4-6; thinking: on; backend: cli; }
+                    .reporting  { model: claude-haiku-4-5; thinking: off; backend: cli; }"]
+    rankdir=LR
+
+    start [shape=Mdiamond,label="Start"]
+    exit  [shape=Msquare,label="Exit"]
+
+    // ---- Prepare ----
+    install_deps [shape=parallelogram,label="Install Deps",script="corepack yarn install 2>&1 && npx vibium install 2>&1"]
+    start -> install_deps
+
+    setup_dirs [shape=parallelogram,label="Setup Artifact Dirs",script="mkdir -p fabro-artifacts/screenshots fabro-artifacts/recordings fabro-artifacts/reports && echo ready"]
+    install_deps -> setup_dirs
+
+    read_change [shape=box,label="Read Change",class="inspecting",prompt="@prompts/01-read-change.md"]
+    setup_dirs -> read_change
+
+    // ---- TDD: red phase ----
+    write_tests [shape=box,label="Write Failing Tests",class="coding",prompt="@prompts/02-write-tests.md"]
+    read_change -> write_tests
+
+    verify_red [shape=parallelogram,label="Verify Tests Red",script="bash fabro/workflows/implement-feature/scripts/verify-red.sh"]
+    write_tests -> verify_red
+
+    // ---- TDD: green loop ----
+    implement [shape=box,label="Implement Feature",class="coding",prompt="@prompts/03-implement.md",max_visits=6]
+    verify_red -> implement
+
+    run_unit_tests [shape=parallelogram,label="Run Unit Tests",script="bash fabro/workflows/implement-feature/scripts/run-unit-tests.sh"]
+    implement -> run_unit_tests
+
+    check_green [shape=diamond,label="Tests green?"]
+    run_unit_tests -> check_green
+    check_green -> implement [label="Fail",condition="outcome=fail"]
+    check_green -> lint_typecheck [label="Green"]
+
+    // ---- Quality gate ----
+    lint_typecheck [shape=parallelogram,label="Lint + Typecheck",script="bash fabro/workflows/implement-feature/scripts/run-lint-typecheck.sh"]
+
+    check_lint [shape=diamond,label="Lint clean?"]
+    lint_typecheck -> check_lint
+    check_lint -> fix_lint [label="Issues",condition="outcome=fail"]
+    check_lint -> generate_e2e [label="Clean"]
+
+    fix_lint [shape=box,label="Fix Lint/Types",class="coding",prompt="@prompts/07-fix-lint.md",max_visits=3]
+    fix_lint -> lint_typecheck
+
+    // ---- E2E with full stack ----
+    generate_e2e [shape=box,label="Generate E2E Plan",class="testing",prompt="@prompts/04-generate-e2e.md"]
+
+    start_services [shape=parallelogram,label="Start Dev Stack",script="bash fabro/workflows/implement-feature/scripts/start-services.sh"]
+    generate_e2e -> start_services
+
+    run_e2e [shape=box,label="Run Vibium E2E",class="testing",prompt="@prompts/05-run-e2e.md"]
+    start_services -> run_e2e
+
+    stop_services [shape=parallelogram,label="Stop Dev Stack",script="bash fabro/workflows/implement-feature/scripts/stop-services.sh || true"]
+    run_e2e -> stop_services
+
+    // ---- Report ----
+    report [shape=box,label="Final Report",class="reporting",prompt="@prompts/06-report.md"]
+    stop_services -> report
+
+    report -> exit
+}
