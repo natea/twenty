@@ -54,3 +54,14 @@ TRANSLATION_QA_REPORT.md
 .playwright-mcp/
 .playwright-cli/
 output/playwright/
+
+# Fabro/OpenSpec
+.gemini/
+.codex/
+.opencode/
+.log
+
+*.zip
+*.log
+record/
+fabro-repo/
