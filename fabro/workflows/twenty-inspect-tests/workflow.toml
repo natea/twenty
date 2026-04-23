@@ -1,0 +1,37 @@
+_version = 1
+
+[workflow]
+graph = "workflow.fabro"
+
+[run.prepare]
+timeout = "120s"
+
+[[run.prepare.steps]]
+script = "yarn install 2>&1 || echo 'yarn install failed'"
+
+[[run.prepare.steps]]
+script = "vibium install 2>&1 || npx vibium install 2>&1 || echo 'vibium install skipped'"
+
+[run.sandbox]
+provider = "local"
+
+# Force claude CLI to fall back to subscription auth by overriding the
+# ANTHROPIC_API_KEY injected by fabro's credential resolver. Same hack as
+# twenty-inspect/workflow.toml — see that file's comment for the full story.
+[run.sandbox.env]
+ANTHROPIC_API_KEY = ""
+
+[run.sandbox.local]
+worktree_mode = "always"
+
+# Twenty repo has case-conflicting paths (Price/ vs price/) that macOS APFS
+# can't stage simultaneously. Exclude the affected package from checkpoints.
+[run.checkpoint]
+exclude_globs = [
+  "packages/twenty-website-new/**",
+]
+
+[run.artifacts]
+include = [
+  "fabro-artifacts/**",
+]

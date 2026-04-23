@@ -1,0 +1,35 @@
+digraph TwentyInspectTests {
+    graph [goal="Run Vibium browser tests against Twenty CRM and capture screenshots/recordings into fabro-artifacts/",
+    model_stylesheet="* { model: claude-sonnet-4-6; thinking: off; backend: cli; }
+                    .testing { model: claude-sonnet-4-6; thinking: on; backend: cli; }"]
+    rankdir=LR
+
+    start [shape=Mdiamond,label="Start"]
+    exit [shape=Msquare,label="Exit"]
+
+    install_deps [shape=parallelogram,label="Install Deps",script="corepack yarn install 2>&1 && npx vibium install 2>&1"]
+    start -> install_deps
+
+    setup_test_dirs [shape=parallelogram,label="Setup Test Dirs",script="mkdir -p fabro-artifacts/screenshots fabro-artifacts/recordings && echo fabro-artifacts ready"]
+    install_deps -> setup_test_dirs
+
+    run_browser_tests [shape=component,label="Run Test Suites",join_policy="wait_all",error_policy="continue"]
+    setup_test_dirs -> run_browser_tests
+
+    test_crm_core [shape=box,label="CRM Core Tests",class="testing",prompt="@prompts/test-crm-core.md"]
+    test_workspace [shape=box,label="Workspace Settings",class="testing",prompt="@prompts/test-workspace-settings.md"]
+    test_ui_patterns [shape=box,label="UI Patterns",class="testing",prompt="@prompts/test-ui-patterns.md"]
+    test_data_flow [shape=box,label="Data Flow",class="testing",prompt="@prompts/test-data-flow.md"]
+    run_browser_tests -> test_crm_core
+    run_browser_tests -> test_workspace
+    run_browser_tests -> test_ui_patterns
+    run_browser_tests -> test_data_flow
+
+    merge_tests [shape=tripleoctagon,label="Collect Results"]
+    test_crm_core -> merge_tests
+    test_workspace -> merge_tests
+    test_ui_patterns -> merge_tests
+    test_data_flow -> merge_tests
+
+    merge_tests -> exit
+}
