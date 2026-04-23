@@ -8,7 +8,7 @@ graph = "workflow.fabro"
 feature = "companies-saved-views"
 
 [run.prepare]
-timeout = "180s"
+timeout = "900s"
 
 [[run.prepare.steps]]
 script = "yarn install 2>&1 || echo 'yarn install failed'"

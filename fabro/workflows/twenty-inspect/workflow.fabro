@@ -10,7 +10,7 @@ digraph TwentyInspect {
     start [shape=Mdiamond,label="Start"]
     exit [shape=Msquare,label="Exit"]
     toolchain [shape=parallelogram,label="Check Toolchain",script="echo Toolchain ready"]
-    install_deps [shape=parallelogram,label="Install Deps",script="corepack yarn install 2>&1 && npx vibium install 2>&1"]
+    install_deps [shape=parallelogram,label="Install Deps",script="echo 'skipping install - using existing repo and app on :3001'"]
     start -> toolchain -> install_deps
     inspect_arch [shape=box,label="Inspect Architecture",class="inspecting",prompt="@prompts/01-inspect-architecture.md"]
     install_deps -> inspect_arch
@@ -21,7 +21,7 @@ digraph TwentyInspect {
     check_specs [shape=diamond,label="Specs written?"]
     verify_openspec -> check_specs
     check_specs -> write_openspec [label="Incomplete",condition="outcome=fail"]
-    setup_test_dirs [shape=parallelogram,label="Setup Test Dirs",script="RUN_ID=$(date +%Y-%m-%d_%H-%M-%S) && echo $$RUN_ID > /tmp/test-run-id && mkdir -p test-results/$$RUN_ID/screenshots test-results/$$RUN_ID/recordings && echo RUN=$$RUN_ID"]
+    setup_test_dirs [shape=parallelogram,label="Setup Test Dirs",script="mkdir -p fabro-artifacts/screenshots fabro-artifacts/recordings && echo fabro-artifacts ready"]
     check_specs -> setup_test_dirs [label="Complete"]
     start_servers [shape=parallelogram,label="Start Dev Servers",script="echo servers_started"]
     setup_test_dirs -> start_servers
@@ -46,8 +46,8 @@ digraph TwentyInspect {
     stop_servers -> create_arch_diagram
     create_flow_diagrams [shape=box,label="Workflow Diagrams",class="coding",prompt="@prompts/04-workflow-diagrams.md"]
     create_arch_diagram -> create_flow_diagrams
-    plan_deployment [shape=tab,label="Plan Deployment",class="analysis",prompt="@prompts/05-deployment-plan.md"]
+    plan_deployment [shape=box,label="Plan Deployment",class="analysis",prompt="@prompts/05-deployment-plan.md"]
     create_flow_diagrams -> plan_deployment
-    deploy_skip [shape=tab,label="Skip Deploy",prompt="Deployment deferred.",reasoning_effort="low"]
+    deploy_skip [shape=box,label="Skip Deploy",prompt="Deployment deferred.",reasoning_effort="low"]
     plan_deployment -> deploy_skip -> exit
 }

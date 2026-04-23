@@ -3,24 +3,36 @@ _version = 1
 [workflow]
 graph = "workflow.fabro"
 
-[run.prepare]
-timeout = "120s"
-
-[[run.prepare.steps]]
-script = "yarn install 2>&1 || echo 'yarn install failed'"
-
-[[run.prepare.steps]]
-script = "vibium install 2>&1 || npx vibium install 2>&1 || echo 'vibium install skipped'"
-
 [run.sandbox]
 provider = "local"
+
+# Force claude CLI to fall back to subscription auth (Claude Max) by overriding
+# the ANTHROPIC_API_KEY that fabro's credential resolver injects from the vault.
+# Fabro currently has no subscription-auth support for the Anthropic CLI backend
+# (AuthDetails enum has only ApiKey + CodexOAuth, CodexOAuth is OpenAI-only).
+# cli.rs:572-574 applies this map AFTER the resolver's env_vars, so the empty
+# string here wins. Claude CLI treats empty ANTHROPIC_API_KEY as "not set" and
+# falls through to its own logged-in OAuth credentials.
+[run.sandbox.env]
+ANTHROPIC_API_KEY = ""
 
 [run.sandbox.local]
 worktree_mode = "always"
 
+# Exclude case-conflicting paths (Price/ vs price/) that git can't stage on
+# macOS case-insensitive APFS. Both paths exist upstream in the index, and
+# `git add` during checkpointing fails with "will not add file alias".
+[run.checkpoint]
+exclude_globs = [
+  "packages/twenty-website-new/**",
+]
+
 [run.artifacts]
 include = [
-  "test-results/**",
+  # Use fabro-artifacts/ instead of test-results/ — the Twenty repo's root
+  # .gitignore excludes test-results/ (Playwright convention), which silently
+  # drops all browser-test screenshots from parallel-branch commits.
+  "fabro-artifacts/**",
   "analysis.md",
   "openspec/changes/reverse-engineer-twenty/**",
   "diagrams/**",
