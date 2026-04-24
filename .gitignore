@@ -64,4 +64,3 @@ output/playwright/
 *.zip
 *.log
 record/
-fabro-repo/
