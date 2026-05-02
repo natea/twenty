@@ -1,0 +1,10 @@
+# Fabro project configuration
+version = 1
+
+[fabro]
+root = "fabro/"
+
+# Auto-create pull requests on successful workflow runs.
+[pull_request]
+enabled = true
+draft = true

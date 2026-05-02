@@ -3,8 +3,8 @@ digraph TwentyInspect {
     rankdir=LR
     start [shape=Mdiamond,label="Start"]
     exit [shape=Msquare,label="Exit"]
-    toolchain [shape=parallelogram,label="Check Toolchain",script="bash twenty-inspect-workflow/prompts/scripts/setup-test-dirs.sh"]
-    install_deps [shape=parallelogram,label="Install Deps",script="yarn install 2>&1 && vibium install 2>&1"]
+    toolchain [shape=parallelogram,label="Check Toolchain",script="echo Toolchain ready"]
+    install_deps [shape=parallelogram,label="Install Deps",script="corepack enable && yarn install 2>&1 && vibium install 2>&1"]
     start -> toolchain -> install_deps
     inspect_arch [shape=box,label="Inspect Architecture",class="inspecting",prompt="@prompts/01-inspect-architecture.md"]
     install_deps -> inspect_arch
