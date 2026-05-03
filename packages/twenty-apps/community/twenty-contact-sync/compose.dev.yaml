@@ -1,0 +1,62 @@
+services:
+  receiver:
+    image: node:24-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+      - receiver_node_modules:/app/node_modules   # keep Linux-built node_modules separate from host's macOS build
+    command: sh -c "corepack enable && yarn install --immutable && yarn tsx watch receiver/src/server.ts"
+    ports:
+      - '3100:3100'
+    environment:
+      # Polling-based file watching — reliable hot-reload through Docker bind mounts on macOS.
+      - CHOKIDAR_USEPOLLING=true
+      - APP_PORT=3100
+      - REDIS_URL=redis://redis:6379
+      - TWENTY_GRAPHQL_URL=${TWENTY_GRAPHQL_URL:-http://host.docker.internal:3010/graphql}
+      - TWENTY_API_KEY=${TWENTY_API_KEY}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      # Chatwoot — reached via host.docker.internal on the published port.
+      - CHATWOOT_BASE_URL=${CHATWOOT_BASE_URL:-http://host.docker.internal:18000}
+      # Operator-visible URL used for deep-links from Twenty to Chatwoot.
+      - CHATWOOT_PUBLIC_URL=${CHATWOOT_PUBLIC_URL:-http://localhost:18000}
+      - CHATWOOT_ACCOUNT_ID=${CHATWOOT_ACCOUNT_ID:-1}
+      - CHATWOOT_API_TOKEN=${CHATWOOT_API_TOKEN}
+      - CHATWOOT_WEBHOOK_SECRET=${CHATWOOT_WEBHOOK_SECRET}
+      - CHATWOOT_WEBHOOK_URL=${CHATWOOT_WEBHOOK_URL:-http://host.docker.internal:3100/webhooks/chatwoot}
+      # Ghost — reached via host.docker.internal on the published port.
+      - GHOST_BASE_URL=${GHOST_BASE_URL:-http://host.docker.internal:2368}
+      - GHOST_ADMIN_API_KEY=${GHOST_ADMIN_API_KEY}
+      - GHOST_WEBHOOK_SECRET=${GHOST_WEBHOOK_SECRET}
+      - GHOST_WEBHOOK_URL=${GHOST_WEBHOOK_URL:-http://host.docker.internal:3100/webhooks/ghost}
+    extra_hosts:
+      # Make host.docker.internal resolve on Linux (it's automatic on Docker Desktop).
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - sync_internal
+      - twenty_default
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - sync_internal
+
+volumes:
+  redis_data:
+  receiver_node_modules:
+
+networks:
+  sync_internal:
+  twenty_default:
+    external: true
+    name: ${TWENTY_NETWORK:-twenty-dev_default}

@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "outDir": "../dist/receiver",
+    "paths": {
+      "shared/*": ["../shared/*"]
+    }
+  },
+  "include": ["src/**/*", "../shared/**/*", "../generated/**/*"]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "twenty-contact-sync-receiver",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "tsx watch src/server.ts"
+  }
+}

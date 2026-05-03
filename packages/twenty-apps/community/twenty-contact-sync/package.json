@@ -1,0 +1,42 @@
+{
+  "name": "twenty-contact-sync",
+  "version": "0.0.1",
+  "license": "MIT",
+  "engines": {
+    "node": "^24.5.0",
+    "npm": "please-use-yarn",
+    "yarn": ">=4.0.2"
+  },
+  "packageManager": "yarn@4.14.1",
+  "dependencies": {
+    "@hono/node-server": "^1.0.0",
+    "@tryghost/admin-api": "^1.13.10",
+    "axios": "^1.13.2",
+    "bullmq": "^5.0.0",
+    "hono": "^4.0.0",
+    "ioredis": "^5.3.0",
+    "twenty-sdk": "2.2.0",
+    "zod": "^3.22.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.7.2",
+    "ioredis-mock": "^8.9.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.0.0",
+    "vitest": "^1.0.0"
+  },
+  "scripts": {
+    "auth": "twenty remote add",
+    "auth-status": "twenty remote status",
+    "dev": "twenty dev",
+    "sync": "twenty dev --once",
+    "build": "twenty build",
+    "uninstall": "twenty uninstall",
+    "create-entity": "twenty add",
+    "typecheck-app": "twenty typecheck",
+    "help": "twenty --help",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "backfill": "node receiver/src/backfill/cli.js"
+  }
+}

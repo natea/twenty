@@ -1,0 +1,1 @@
+packages/twenty-apps/community/twenty-contact-sync
